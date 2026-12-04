@@ -25,10 +25,23 @@
 
 **근거 조회에 벡터 검색이 꼭 필요한 것은 아니었습니다.** 지침에서 구조화한 참고 항목을 키로 찾아 모델에 전달했습니다. 어떤 항목을 참조했는지 확인하기 쉬운 대신, 관리하는 지침 범위 밖의 내용을 자동으로 넓게 검색하는 구조는 아닙니다.
 
+## 공개 코드 발췌
+
+- [AI 리포트 숫자 검증 코드](examples/report-number-validation/ReportNumberValidator.kt): 팀 약속의 실제 구현에서 검증 로직을 발췌했습니다. 독립 실행을 위해 앱 전용 직렬화와 리포트 말투 설정만 뺐습니다.
+- [합성 데이터 실행 예제](examples/report-number-validation/ValidatorExample.kt): 허용 목록의 값은 통과하고, 기록에 없는 값은 차단되는 경우를 확인합니다. 실제 건강기록은 쓰지 않습니다.
+
+이 코드는 문장 속 숫자가 허용 목록에 있는지 검사합니다. 같은 숫자가 다른 항목에 잘못 붙는 경우나 문장 전체의 의학적 타당성까지 판단하지는 않습니다.
+
+```sh
+cd examples/report-number-validation
+kotlinc ReportNumberValidator.kt ValidatorExample.kt -include-runtime -d validator-example.jar
+java -jar validator-example.jar
+```
+
 ## 결과와 공개 범위
 
 - 2026 한국컴퓨터정보학회 하계학술대회 **우수논문상**
 - 2026 AI·SW 인재페스티벌 **삼육대학교 대표 참가**
 - 기술: Jetpack Compose, Room, Firebase, Gemini API
 
-팀 소스는 비공개입니다. 이 문서는 프로젝트를 설명하기 위한 포트폴리오이며, 소스·실사용자 건강정보·서버 설정은 포함하지 않습니다. 앱 리포트는 의료진의 진단이나 처방을 대체하지 않습니다.
+팀 원본 저장소는 비공개입니다. 공개 범위는 위 코드 발췌와 새로 작성한 합성 예제에 한정하며, 실사용자 건강정보·API 키·서버 설정은 포함하지 않습니다. 앱 리포트는 의료진의 진단이나 처방을 대체하지 않습니다.
