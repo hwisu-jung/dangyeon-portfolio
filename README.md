@@ -29,6 +29,31 @@
 2. **처방전 OCR:** 처방전 사진 속 글자를 읽어 기록 입력을 돕습니다.
 3. **근거를 확인할 수 있는 리포트:** 건강기록과 대한당뇨병학회 지침의 관련 기준을 바탕으로 리포트를 만들고, 참고한 문서를 함께 보여줍니다.
 
+## 시스템 아키텍처
+
+공개 소스의 **서버 리포트 생성과 앱에서 다시 보는 흐름**입니다. 논문에서 다룬 다중 에이전트 구조와는 구분했습니다.
+
+```mermaid
+flowchart TD
+    RECORDS["앱에 저장한 혈당·복약·생활 기록"]
+    METRICS["Android 앱 · 기간별 지표와 점수 계산"]
+    WORKER["Cloudflare Worker · Firebase 인증 토큰 확인"]
+    GEMINI["Gemini API · 구조화된 리포트 생성"]
+    VALIDATE["서버 · 응답 형식과 입력에 근거한 수치 검증"]
+    REPORT["앱 · 리포트와 판단 근거 표시"]
+    ARCHIVE[("Room · 리포트 보관함")]
+
+    RECORDS --> METRICS
+    METRICS -->|"요약 지표와 인증 토큰"| WORKER
+    WORKER --> GEMINI
+    GEMINI -->|"생성 결과"| VALIDATE
+    VALIDATE -->|"검증을 통과한 응답"| REPORT
+    REPORT -->|"리포트 저장"| ARCHIVE
+    ARCHIVE -->|"저장된 리포트 다시 보기"| REPORT
+```
+
+**코드 확인:** [기록 집계와 요청](source/app/src/main/java/com/example/data/ai/BackendReportSession.kt) · [Worker 요청 처리](source/backend/src/worker/index.ts) · [서버 응답 검증](source/backend/src/services/report.ts) · [근거 화면과 저장](#제-역할과-구현-코드)
+
 ## 설계에서 중요했던 선택
 
 **왜 AI가 쓴 숫자를 다시 확인했나요?** 기록에 없는 혈당 수치가 실제 측정값처럼 보이면 사용자가 자신의 혈당 변화를 잘못 이해할 수 있습니다. 그래서 AI에 정확한 숫자를 쓰라고 지시하는 데서 끝내지 않고, 생성된 문장의 숫자를 사용자가 입력한 값, 앱에서 계산한 값, 지침에 나온 참고 수치와 비교했습니다. 아래 테스트 예제에서는 확인할 수 없는 숫자가 하나라도 나오면 요약을 보여주지 않고 안내 문구를 표시합니다.
