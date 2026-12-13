@@ -1,0 +1,6 @@
+allowBuilds:
+  '@google/genai': true
+  esbuild: true
+  '@firebase/util': false
+  protobufjs: false
+  workerd: false

@@ -1,0 +1,30 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application android:name="${debugApplicationClass}" tools:replace="android:name">
+        <meta-data
+            android:name="com.samsung.android.sdk.health.data.MIGRATION_COMPLETED"
+            android:value="true" />
+        <activity android:name="com.example.ui.screens.billing.BillingActivity" android:exported="false" />
+        <activity android:name="com.example.MainActivity" android:enabled="${normalAppEnabled}" />
+        <provider android:name="com.google.firebase.provider.FirebaseInitProvider"
+            android:authorities="${applicationId}.firebaseinitprovider"
+            android:enabled="${normalAppEnabled}" />
+        <activity
+            android:name="com.example.ui.screens.billing.BillingPreviewActivity"
+            android:exported="true"
+            android:label="결제 화면 미리보기" />
+        <activity-alias android:name="com.example.ui.screens.billing.BillingPreviewLauncher"
+            android:targetActivity="com.example.ui.screens.billing.BillingPreviewActivity"
+            android:enabled="${paymentPreviewStandalone}" android:exported="true"
+            android:label="당연 결제 미리보기">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity
+            android:name="com.example.ui.screens.report.ReportArchivePreviewActivity"
+            android:exported="true"
+            android:label="리포트 서재 미리보기" />
+    </application>
+</manifest>

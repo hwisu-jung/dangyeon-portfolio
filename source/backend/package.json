@@ -1,0 +1,42 @@
+{
+  "name": "yaksok-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.19.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --pool=threads --maxWorkers=1",
+    "worker:dev": "wrangler dev",
+    "worker:types": "wrangler types",
+    "worker:build": "wrangler deploy --dry-run --outdir dist-worker",
+    "worker:deploy": "wrangler deploy",
+    "worker:validate": "node scripts/validate-worker.mjs",
+    "worker:fixtures": "node scripts/validation-fixtures.mjs",
+    "worker:cpu": "node scripts/validate-worker-cpu.mjs"
+  },
+  "dependencies": {
+    "@fastify/multipart": "^9.2.1",
+    "@google/genai": "^2.24.0",
+    "@sinclair/typebox": "^0.34.41",
+    "dotenv": "^17.2.3",
+    "fastify": "^5.6.2",
+    "firebase-admin": "^13.6.0",
+    "google-auth-library": "^10.9.1",
+    "jose": "^6.2.12"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261007.1",
+    "@types/node": "^24.10.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.8",
+    "wrangler": "^4.148.0"
+  }
+}
