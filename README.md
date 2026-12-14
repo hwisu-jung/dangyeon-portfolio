@@ -9,24 +9,7 @@
 
 공개 소스의 **서버 리포트 생성과 앱에서 다시 보는 흐름**입니다. 논문에서 다룬 다중 에이전트 구조와는 구분했습니다.
 
-```mermaid
-flowchart TD
-    RECORDS["앱에 저장한 혈당·복약·생활 기록"]
-    METRICS["Android 앱 · 기간별 지표와 점수 계산"]
-    WORKER["Cloudflare Worker · Firebase 인증 토큰 확인"]
-    GEMINI["Gemini API · 구조화된 리포트 생성"]
-    VALIDATE["서버 · 응답 형식과 입력에 근거한 수치 검증"]
-    REPORT["앱 · 리포트와 판단 근거 표시"]
-    ARCHIVE[("Room · 리포트 보관함")]
-
-    RECORDS --> METRICS
-    METRICS -->|"요약 지표와 인증 토큰"| WORKER
-    WORKER --> GEMINI
-    GEMINI -->|"생성 결과"| VALIDATE
-    VALIDATE -->|"검증을 통과한 응답"| REPORT
-    REPORT -->|"리포트 저장"| ARCHIVE
-    ARCHIVE -->|"저장된 리포트 다시 보기"| REPORT
-```
+![시스템 아키텍처 구조도](docs/images/architecture.png)
 
 **코드 확인:** [기록 집계와 요청](source/app/src/main/java/com/example/data/ai/BackendReportSession.kt) · [Worker 요청 처리](source/backend/src/worker/index.ts) · [서버 응답 검증](source/backend/src/services/report.ts) · [근거 화면과 저장](#제-역할과-구현-코드)
 
