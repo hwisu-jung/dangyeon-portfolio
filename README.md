@@ -3,7 +3,7 @@
 제2형 당뇨병을 처음 진단받은 성인이 혈당·복약·생활 기록을 한곳에서 관리하고, AI 리포트에서 판단 근거를 함께 확인하는 Android 앱입니다.
 
 **팀 약속 · 정휘수(팀장, 공동저자) · 2026**  
-[논문 정보 · 한국컴퓨터정보학회](https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE12931707) · [프로필로 돌아가기](https://github.com/hwisu-jung)
+[논문 · 한국컴퓨터정보학회 제74차 하계학술대회 논문집 34(2), 2026.07](https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE12931707) · [프로필로 돌아가기](https://github.com/hwisu-jung)
 
 ## 시스템 아키텍처
 
