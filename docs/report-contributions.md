@@ -104,37 +104,26 @@ fun blocksInventedRecordEvidenceAndCoordinatorClaimIds() {
 
 ## 2. 판단 근거를 화면에 표시
 
-근거 상세 화면에 참고 문서 제목과 페이지, 원문 표기와 앱 적용값을 따로 표시하도록 구현했습니다. 사용자는 결과 숫자만 보는 대신 어떤 문서의 어느 부분을 참고했는지 확인할 수 있습니다.
+근거 화면은 건강 점수, 기록과 참고 기준을 비교한 카드, 복약·수면·식사 요약, 참고자료 카드 순서로 구성했습니다. 사용자는 결과 숫자만 보는 대신 어떤 문서의 어느 쪽을 참고했는지 함께 확인할 수 있습니다.
 
-원본 변경: `69220856f5058e78da4bac7b7961bfbefb521315` · `FullInsightCard.kt`
+확인 위치: `source/app/src/main/java/com/example/ui/screens/report/FullInsightCard.kt`의 `EvidenceAndScoreDialog`
 
 ```kotlin
-EvidenceSectionTitle("근거 자료")
-Surface(
-    modifier = Modifier.fillMaxWidth(),
-    shape = MaterialTheme.shapes.large,
-    color = Color(0xFFF7F9FC),
-    border = BorderStroke(1.dp, Color(0xFFE0E6EF))
-) {
-    Column(modifier = Modifier.padding(16.dp)) {
-        Text(evidence.sourceDisplayTitle.ifBlank { evidence.sourceTitle }, style = MaterialTheme.typography.titleSmall, color = Slate900, fontWeight = FontWeight.ExtraBold)
-        if (evidence.sourcePublisher.isNotBlank()) {
-            Spacer(modifier = Modifier.height(5.dp))
-            Text(listOfNotNull(evidence.sourcePublisher, evidence.publishedYear?.toString()).joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = Slate600)
-        }
-        Spacer(modifier = Modifier.height(14.dp))
-        EvidenceSourceLocation("목표 범위가 제시된 위치", evidence.sourcePage, evidence.printedPage, listOfNotNull(evidence.sourceSection, evidence.sourceTable).joinToString(" · "))
-        evidence.conditionSourcePage?.let { page ->
-            Spacer(modifier = Modifier.height(12.dp))
-            EvidenceSourceLocation("자가혈당측정 권고가 제시된 위치", page, evidence.conditionPrintedPage, evidence.conditionSourceSection.orEmpty())
-        }
-        if (evidence.sourcePublishedValue.isNotBlank()) {
-            Spacer(modifier = Modifier.height(12.dp))
-            Text("원문 표기 ${evidence.sourcePublishedValue} · 앱 적용 ${evidence.referenceValue} ${evidence.unit}", style = MaterialTheme.typography.bodyMedium, color = Slate700, fontWeight = FontWeight.SemiBold)
-        }
-    }
+payload.scoreBreakdown?.let { breakdown ->
+    CompactScoreOverview(breakdown, reportTheme.accentColor)
+}
+keyEvidence.forEachIndexed { index, evidence ->
+    CompactEvidenceCard(evidence, reportTheme.accentColor)
+}
+managementComponents.forEachIndexed { index, component ->
+    CompactManagementSummaryCard(...)
+}
+if (sourceEvidence.isNotEmpty()) {
+    CompactSourceCard(sourceEvidence, reportTheme.accentColor)
 }
 ```
+
+비교 카드는 항목 이름 옆에 지침 기준값과 단위를, 아래에 내 평균값이나 기록 건수를 둡니다. 참고자료 카드는 인쇄 쪽 번호를 먼저 쓰고 없을 때만 PDF 쪽 번호로 대신해 `문서명 · 132쪽` 형태로 보여줍니다. 카드 앞뒤 여백과 비교할 근거가 없을 때의 안내 문구는 생략했습니다. 지침 원문 표기(`sourcePublishedValue`)와 발행기관·연도, 적용 대상·측정 조건·판단 기준 카드는 데이터와 소스에는 남아 있지만 현재 화면에는 표시하지 않습니다. 화면 코드 전체는 [판단 근거 상세 화면 코드](evidence-detail-screen.md)에 있습니다.
 
 ## 3. 생성한 리포트를 보관함에 저장
 
