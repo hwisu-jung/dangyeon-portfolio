@@ -30,7 +30,18 @@
 | 판단 근거 상세 화면 | 참고 문서의 페이지, 원문 표기, 앱에 적용한 값을 나누어 표시 | [근거 상세 화면 코드](docs/evidence-detail-screen.md) |
 | 리포트 보관함 연결 | 생성한 리포트의 요약과 화면 데이터를 함께 저장 | [저장 코드](docs/report-archive-storage.md) |
 
+## Android 구현에서 신경 쓴 부분
+
+- **리포트 요청은 검증을 통과한 경우에만 서버로 보냅니다.** 측정값과 평가의 단위가 다르거나, 지침 인용이 대상 기준·안전 기준 순서를 벗어나거나, 선택한 진료지침이 앱에 적재된 원본과 다르면 `GroundedReportRequestFactory`가 필드명과 이유 코드(`UNIT_MISMATCH`, `REFERENCE_INTEGRITY_FAILURE`)를 붙인 예외를 던지고 요청을 만들지 않습니다. 수치는 `BigDecimal`로 정규화해 `144.0`과 `144`가 다른 값처럼 검증되지 않게 했습니다. ([요청 조립 코드](source/app/src/main/java/com/example/data/clinical/report/GroundedReportRequestFactory.kt) · [검증 테스트](source/app/src/test/java/com/example/data/clinical/report/GroundedReportRequestFactoryTrustTest.kt))
+- **근거 화면은 결론과 근거를 층으로 나눕니다.** 비교 결과 한 줄(양호·높음·낮음 건수)을 먼저 보여주고, 적용 대상·측정 조건·판단 기준 카드를 거쳐 참고자료 카드에서 문서명과 쪽 번호, 절·표를 밝힙니다. 지침 PDF의 쪽 번호와 문서에 인쇄된 쪽 번호가 달라 인쇄 쪽 번호를 먼저 쓰고 없을 때만 PDF 쪽 번호로 대신하며, 문서명과 쪽 번호는 한 줄로 고정했습니다. 수치 검증에서는 같은 범위라도 측정 조건이 다르면 따로 표시합니다(공복·식전 70–144 mg/dL, 식후 2시간 권장 70–144 mg/dL, 식후 2시간 허용 70–160 mg/dL). ([FullInsightCard.kt](source/app/src/main/java/com/example/ui/screens/report/FullInsightCard.kt) · [범위 구분 테스트](source/app/src/test/java/com/example/ui/screens/report/ReportVerificationRangeGroupingTest.kt))
+- **보관함은 화면을 다시 그릴 수 있는 데이터까지 저장합니다.** 생성 결과를 `GroundedReportUiModel` JSON으로 직렬화해 `actionPlan`에 넣고 `type`에는 `GROUNDED_REPORT_V1`을 남깁니다. 보관함 카드는 `type` 접두사로 형식을 가려 읽고 `ignoreUnknownKeys`와 `getOrNull()`을 써서, 필드가 늘어난 뒤에도 저장된 리포트가 열립니다. 읽히는 리포트는 근거 화면으로, 예전 형식으로 저장된 리포트는 요약 카드로 엽니다. 주·월 목록은 저장된 날짜 문자열 대신 생성 시각을 기준으로 묶고 끝 시각을 포함하지 않아, 다음 주 월요일 0시에 만든 리포트가 이번 주 목록에 들어가지 않습니다. ([저장 코드](docs/report-archive-storage.md) · [ReportArchiveScreen.kt](source/app/src/main/java/com/example/ui/screens/report/ReportArchiveScreen.kt) · [경계 테스트](source/app/src/test/java/com/example/ui/screens/report/ReportArchivePresentationTest.kt))
+
+### 트러블슈팅: AI 리포트 호출이 실패해도 기록은 남깁니다
+
+서버가 인증을 거부하거나(401), AI 예산·일일 한도에 걸리거나(402·429), 응답이 늦거나(504·503, 네트워크 시간 초과) 하면 리포트 생성은 오류 상태로 끝납니다. 이때 기록을 지우거나 다시 쓰지 않도록 `BackendReportSession`은 오류 문구와 진행 상태만 남기고 `null`을 돌려줍니다. 실패한 뒤에도 혈당·복약·생활 기록은 그대로 남고 새 기록도 계속 입력할 수 있으며, 이미 저장한 리포트도 유지됩니다. ([BackendReportSession.kt](source/app/src/main/java/com/example/data/ai/BackendReportSession.kt) · [실패 후 데이터 보존 테스트](source/app/src/test/java/com/example/data/ai/BackendReportFailureRetentionTest.kt))
+
 ## 성과와 소스
 
 - 삼육대학교 동계 SW융합아이디어톤 **1위**(초기 기획), 한국컴퓨터정보학회 하계학술대회 **우수논문상**(공동저자), 2026 AI·SW 인재페스티벌 **삼육대 대표 현장 시연**(교내 SW산학협력 10개 팀 중 1위로 선발).
+- Kotlin · Jetpack Compose · Room · kotlinx.serialization · Retrofit · WorkManager로 만들었고(minSdk 29, targetSdk 36), 화면 확인은 Robolectric·Roborazzi 테스트로 했습니다. ([빌드 설정](source/app/build.gradle.kts))
 - [앱·서버 소스](source/README.md) · [숫자 검증 예제](examples/report-number-validation/ValidatorExample.kt). 공개 소스는 운영 설정을 제외한 열람용이며, 수치 대조는 의학적 판단을 대신하지 않습니다.
