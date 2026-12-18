@@ -22,12 +22,10 @@
 
 ## 제 역할과 구현 코드
 
-| 담당 | 작업 | 확인 |
-| --- | --- | --- |
-| 진료지침 조회(RAG) | 기록 조건에 맞는 참고 항목을 요청에 담고, 문장의 근거를 그 항목으로 제한 | [요청 조립 코드](source/app/src/main/java/com/example/data/clinical/report/GroundedReportRequestFactory.kt) |
-| 리포트 응답 검증 | 수치와 출처를 따로 확인하고, 입력에 없는 인용은 일반 안내로 대체 | [검증 코드와 원본 테스트](docs/report-contributions.md) |
-| 판단 근거 상세 화면 | '판단 근거 보기'를 누르면 점수 다음에 기준값·내 평균 비교 카드, 생활 요약, 문서명·쪽 번호를 차례로 표시 | [근거 상세 화면 코드](docs/evidence-detail-screen.md) |
-| 리포트 보관함 연결 | 요약과 화면 데이터를 함께 저장 | [저장 코드](docs/report-archive-storage.md) |
+- **진료지침 조회(RAG)** — 기록 조건에 맞는 참고 항목을 요청에 담고, 문장의 근거를 그 항목으로 제한 ([요청 조립 코드](source/app/src/main/java/com/example/data/clinical/report/GroundedReportRequestFactory.kt))
+- **리포트 응답 검증** — 수치와 출처를 따로 확인하고, 입력에 없는 인용은 일반 안내로 대체 ([검증 코드와 원본 테스트](docs/report-contributions.md))
+- **판단 근거 상세 화면** — '판단 근거 보기'를 누르면 점수 다음에 기준값·내 평균 비교 카드, 생활 요약, 문서명·쪽 번호를 차례로 표시 ([근거 상세 화면 코드](docs/evidence-detail-screen.md))
+- **리포트 보관함 연결** — 요약과 화면 데이터를 함께 저장 ([저장 코드](docs/report-archive-storage.md))
 
 ## Android 구현에서 신경 쓴 부분
 
