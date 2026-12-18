@@ -12,7 +12,7 @@
 
 ## 시스템 아키텍처
 
-![시스템 아키텍처 구조도](docs/images/architecture.png)
+<img src="docs/images/architecture.png" alt="시스템 아키텍처 구조도" width="280">
 
 공개 소스의 **서버 리포트 생성과 앱에서 다시 보는 흐름**이며 논문의 다중 에이전트 구조와는 구분했습니다.
 
