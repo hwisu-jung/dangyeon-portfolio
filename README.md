@@ -1,6 +1,10 @@
 # 당연 | 제2형 당뇨병 자기관리 앱
 
-제2형 당뇨병 환자의 혈당·복약·생활 기록을 관리하고 AI 리포트의 판단 근거까지 보여주는 Android 앱입니다. 삼육대학교 동계 SW융합아이디어톤 1위 기획에서 시작한 SW산학협력 과제로, 학술대회 발표 뒤 대한당뇨병학회 2025 진료지침 조회 RAG와 수치·출처 검증을 넣었습니다.
+제2형 당뇨병 환자의 혈당·복약·생활 기록을 관리하고 AI 리포트의 판단 근거까지 보여주는 Android 앱입니다.
+
+삼육대학교 동계 SW융합아이디어톤 1위 기획에서 시작한 SW산학협력 과제입니다.
+
+학술대회 발표 뒤 대한당뇨병학회 2025 진료지침 조회 RAG와 수치·출처 검증을 넣었습니다.
 
 **팀 약속 · 정휘수(팀장, 공동저자) · 2026** · [논문 · 한국컴퓨터정보학회 제74차 하계학술대회 논문집 34(2), 2026.07](https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE12931707) · [프로필로 돌아가기](https://github.com/hwisu-jung)
 
@@ -10,7 +14,9 @@
 
 ![시스템 아키텍처 구조도](docs/images/architecture.png)
 
-공개 소스의 **서버 리포트 생성과 앱에서 다시 보는 흐름**이며 논문의 다중 에이전트 구조와는 구분했습니다. 앱이 먼저 진료지침 참고 항목을 조회해 함께 보내고, 받은 수치·출처는 표시 전에 검증합니다.
+공개 소스의 **서버 리포트 생성과 앱에서 다시 보는 흐름**이며 논문의 다중 에이전트 구조와는 구분했습니다.
+
+앱이 먼저 진료지침 참고 항목을 조회해 함께 보내고, 받은 수치·출처는 표시 전에 검증합니다.
 
 **코드 확인:** [기록 집계와 요청](source/app/src/main/java/com/example/data/ai/BackendReportSession.kt) · [Worker 요청 처리](source/backend/src/worker/index.ts) · [서버 응답 검증](source/backend/src/services/report.ts)
 
@@ -31,7 +37,9 @@
 
 ### 트러블슈팅: AI 리포트 호출이 실패해도 기록은 남깁니다
 
-**문제** 인증 거부(401)·한도(402·429)·지연(504·503)이나 시간 초과면 리포트 생성이 오류로 끝납니다. **해결** `BackendReportSession`은 오류 상태만 남기고 `null`을 돌려줘 기록을 지우지 않습니다. **결과** 기록과 저장한 리포트는 남습니다. ([보존 테스트](source/app/src/test/java/com/example/data/ai/BackendReportFailureRetentionTest.kt))
+- **문제** — 인증 거부(401)·한도(402·429)·지연(504·503)이나 시간 초과면 리포트 생성이 오류로 끝납니다.
+- **해결** — `BackendReportSession`은 오류 상태만 남기고 `null`을 돌려줘 기록을 지우지 않습니다.
+- **결과** — 기록과 저장한 리포트는 남습니다. ([보존 테스트](source/app/src/test/java/com/example/data/ai/BackendReportFailureRetentionTest.kt))
 
 ## 성과와 소스
 
